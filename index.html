@@ -1888,7 +1888,7 @@ VISTAS.radar = { titulo: "Radar", async pintar() {
     ...(u?.errores?.length ? [["error", `${u.errores.length} líneas no se pudieron leer.`]] : [])];
   const m = await api("GET", "/radar/mensaje");
   return seccion("Estado del Radar", `<ul class="lineas-estado">${lineas.map(([t, x]) => `<li class="tono-${t}">${icono(t === "ok" ? "ok" : t === "error" ? "aviso" : "reloj")}<span>${esc(x)}</span></li>`).join("")}</ul>${u?.brief ? `<p class="reel-texto">${esc(u.brief)}</p>` : ""}`)
-    + seccion("Activa tu Radar", `<ol><li><b>Abre Muse.</b> <div class="pendiente-autor">[[PENDIENTE ENEKO: cómo acceder a Muse]]</div></li>
+    + seccion("Activa tu Radar", `<ol><li><b>Abre Muse</b> (el agente de IA de Meta) en <a class="enlace" target="_blank" rel="noopener" href="https://muse.ai">muse.ai</a> o en la app Muse del móvil, con tu cuenta de Meta. En <b>Ajustes → Conectores</b>, conecta <b>Google Drive</b>: ahí te dejará cada mañana los vídeos.</li>
       <li><b>Elige qué quieres.</b> <div class="opciones" style="margin:8px 0">
         <label class="campo"><span>Nicho</span><input id="rNicho" value="${esc(c.nicho || "cualquiera")}" placeholder="cualquiera"></label>
         <label class="campo"><span>¿Cuántos productos?</span><select id="rCant">${[5, 10, 20].map((n) => `<option ${n === (c.cantidad || 10) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
