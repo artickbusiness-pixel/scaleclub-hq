@@ -1256,7 +1256,8 @@ function pintarEntrar(msg = "") {
   $("#raiz").innerHTML = `<div class="entrar"><form class="entrar-caja" id="fEntrar">
     <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#2563EB"/><rect x="22" y="56" width="15" height="22" rx="4" fill="#fff"/><rect x="42" y="41" width="15" height="37" rx="4" fill="#fff"/><rect x="62" y="25" width="15" height="53" rx="4" fill="#fff"/><circle class="marca-punto" cx="80" cy="20" r="7" fill="#7DD3FC"/></svg>
     <h1>Scale Club HQ</h1><p class="ayuda">Entra con el email de tu cuenta de Skool.</p>
-    <input type="email" id="email" required autocomplete="email" placeholder="el correo de tu cuenta de Skool"> <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" placeholder="código del curso (solo la primera vez)">
+    <input type="email" id="email" required autocomplete="email" placeholder="el correo de tu cuenta de Skool">
+    <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" placeholder="código del curso (solo la primera vez)">
     <button class="btn primario" type="submit">${icono("flecha")}Entrar</button>
     ${msg ? `<div class="error-linea">${icono("aviso")}<span>${esc(msg)}</span></div>` : ""}</form></div>`;
   $("#fEntrar").onsubmit = (e) => { e.preventDefault(); conBoton(e.submitter, async () => {
@@ -1274,7 +1275,8 @@ function pintarSinAcceso(msg) {
 
 // ---------------- armazón (mismo esquema que la app: Inicio, Workflow, Mis productos, Marca, Mi tienda, Oficina…)
 const MENU = [[null, [["inicio", "Inicio", "inicio"], ["workflow", "Workflow", "workflow"], ["productos", "Mis productos", "productos"], ["marca", "Marca", "marca"], ["tienda", "Mi tienda", "tienda"]]],
-  ["Radar", [["radar", "Radar", "buscar"]]], ["Biblioteca", [["videos", "Mis vídeos", "videos"]]], ["Equipo", [["oficina", "Oficina", "agentes"]]], ["Cuenta", [["conexiones", "Conexiones", "ajustes"]]]];
+  ["Herramientas", [["radar", "Buscar producto", "buscar"], ["angulos", "Creador de ángulos", "variantes"]]],
+  ["Biblioteca", [["videos", "Mis vídeos", "videos"], ["ganchos", "Ganchos y conceptos", "ganchos"], ["textos", "Textos virales", "textos"], ["canciones", "Canciones", "canciones"]]], ["Equipo", [["oficina", "Oficina", "agentes"]]], ["Cuenta", [["conexiones", "Conexiones", "ajustes"]]]];
 function armazon() {
   $("#raiz").innerHTML = `<div class="app"><aside class="lateral" id="lateral">
     <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#2563EB"/><rect x="22" y="56" width="15" height="22" rx="4" fill="#fff"/><rect x="42" y="41" width="15" height="37" rx="4" fill="#fff"/><rect x="62" y="25" width="15" height="53" rx="4" fill="#fff"/><circle class="marca-punto" cx="80" cy="20" r="7" fill="#7DD3FC"/></svg>
@@ -1880,7 +1882,7 @@ VISTAS.oficina = { titulo: "Oficina", pintar() {
   const tr = PANEL.trabajos.map((t) => `<div class="item-fila"><b>${esc(t.trabajo)}</b><small>${esc(t.paso || t.detalle || "")}${t.progreso != null ? ` · ${t.progreso}%` : ""}</small>${chip(t.estado)}</div>`).join("");
   return seccion("Tu equipo, en directo", col, { ayuda: `Último contacto de tu Claude: ${PANEL.config.ultimo_contacto ? fechaCorta(PANEL.config.ultimo_contacto) : "nunca"}.` }) + (tr ? seccion("Otros trabajos", tr) : "");
 } };
-VISTAS.radar = { titulo: "Radar", async pintar() {
+VISTAS.radar = { titulo: "Buscar producto", async pintar() {
   const r = PANEL.radar, c = PANEL.config.radar || {};
   const u = r.ultimo;
   const lineas = [[r.hoy ? "ok" : "espera", r.hoy ? "Entrega de hoy recibida." : "La entrega de hoy aún no ha llegado (tu Claude la lee de Drive cada mañana)."],
@@ -1897,6 +1899,42 @@ VISTAS.radar = { titulo: "Radar", async pintar() {
       <li><b>Pega este mensaje en Muse, una sola vez.</b> Cada mañana te dejará solo los vídeos de la competencia en tu Drive (carpeta «${esc(m.carpeta_drive)}») y tu Claude los traerá aquí.${cajaCopiar("msjMuse", m.mensaje, "Copiar mensaje para Muse")}</li></ol>`)
     + seccion("¿No llega? Pega aquí la respuesta de Muse", `<textarea class="pegar" id="txtRadar" rows="6" placeholder="Pega aquí todo lo que te ha contestado Muse"></textarea><div class="copiar-fila"><button class="btn primario peq" id="bPegar">${icono("enviar")}Importar</button></div><div id="resRadar"></div>`, { ayuda: "Solo si tu Claude no ha podido leerlo de Drive." })
     + seccion("Productos que ha encontrado", PANEL.nuevos.length ? PANEL.nuevos.map((n) => `<div class="item-fila"><b>${esc(n.nombre)}</b><small>${esc(n.nicho || "")} · ${icono("corazon")}${num(n.likes)} ${icono("comentario")}${num(n.comentarios)} ${icono("ojo")}${num(n.visitas)} ${urlOk(n.enlace) ? `· <a class="enlace" target="_blank" rel="noopener" href="${esc(n.enlace)}">ver</a>` : ""}</small>${n.anadido ? chip("hecho") : `<button class="btn peq" data-nuevo="${n.id}">${icono("mas")}Añadir</button>`}</div>`).join("") : vacio("Todavía nada", "En cuanto llegue la primera entrega, aparecerán aquí."));
+} };
+
+// ---------------- Herramientas y Biblioteca (ángulos, ganchos, textos virales, canciones del club)
+const dropsDe = (tipo) => PANEL.drops.filter((d) => d.tipo === tipo).sort((a, b) => (a.datos?.orden ?? 999) - (b.datos?.orden ?? 999));
+VISTAS.angulos = { titulo: "Creador de ángulos de venta", async pintar() {
+  const ps = PANEL.productos.filter((p) => !p.archivado);
+  if (!ps.length) return seccion("Creador de ángulos de venta", vacio("Primero añade un producto", "Mis productos → Añadir: nombre, foto y mercado.", "productos"));
+  const form = `<div class="opciones" style="margin-bottom:10px"><label class="campo"><span>Producto</span><select id="angProd">${ps.map((p) => `<option value="${esc(p.id)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join("")}</select></label></div>
+    <label class="campo"><span>¿Algo que quieras? (opcional)</span><textarea id="angNota" rows="3" maxlength="1000" placeholder="Ej.: para madres que trabajan desde casa · que sea para regalar · nada de humor"></textarea></label>
+    <div class="copiar-fila"><button class="btn primario peq" id="bAngulos">${icono("chispa")}Crear ángulos</button></div>`;
+  const listas = await Promise.all(ps.map(async (p) => { try { return [p, (await api("GET", `/ideas?producto=${encodeURIComponent(p.slug)}`)).angulos || []]; } catch { return [p, []]; } }));
+  const tarjetas = listas.map(([p, as]) => `<article class="cadena"><div class="cadena-cab"><b>${esc(p.codigo)} · ${esc(p.nombre)}</b>${p.pedido_angulos ? `<span class="chip est-cola">Pedido · ${esc(fechaCorta(p.pedido_angulos.pedido))}</span>` : as.length ? `<span class="chip est-hecho">${as.length} ángulos</span>` : ""}</div>
+    ${p.pedido_angulos ? `<p class="nota">${icono("reloj")} Tu Claude los crea en su próxima sesión (no gasta créditos).</p>` : ""}
+    ${as.length ? as.map((a) => `<div class="item-fila" style="align-items:flex-start"><b class="mono">${esc(a.clave)}</b><span><b>${esc(a.titulo || "")}</b>${a.gancho ? `<br><span class="reel-texto">«${esc(a.gancho)}»</span>` : ""}${a.concepto ? `<br><small class="ayuda">${esc(a.concepto)}</small>` : ""}</span></div>`).join("") : p.pedido_angulos ? "" : `<p class="ayuda">Aún sin ángulos.</p>`}</article>`).join("");
+  return seccion("Crea ángulos de venta para tu producto", form, { ayuda: "Un ángulo = quién lo compra + una situación de su día a día + el problema que le resuelve. Tu Claude te prepara 6–8, cada uno con su gancho en el idioma de tu mercado. Luego los eliges en Workflow → Elige los vídeos." })
+    + seccion("Tus ángulos", tarjetas);
+} };
+VISTAS.ganchos = { titulo: "Ganchos y conceptos", pintar() {
+  const gs = PANEL.drops.filter((d) => d.tipo === "gancho");
+  return seccion("Biblioteca de ganchos", gs.length ? gs.map((g) => { const d = g.datos || {}; return `<article class="cadena"><div class="cadena-cab"><b>${esc(g.titulo)}</b>${d.familia ? `<span class="chip">${esc(d.familia)}</span>` : ""}</div>
+    <p>${esc(d.idea || g.texto || "")}</p>${d.por_que ? `<p class="ayuda"><b>Por qué funciona:</b> ${esc(d.por_que)}</p>` : ""}${d.texto_que_llevo ? `<p class="reel-texto">«${esc(d.texto_que_llevo)}»</p>` : ""}${d.segundos ? `<small class="ayuda">${icono("reloj")} ${esc(d.segundos)}</small>` : ""}</article>`; }).join("") : vacio("Aún no hay ganchos"),
+    { ayuda: "Los primeros segundos que paran el scroll. Para usar uno, ve a Workflow → Elige los vídeos → Ganchos: tu Claude lo adapta a tu producto." });
+} };
+VISTAS.textos = { titulo: "Textos virales", pintar() {
+  const ts = dropsDe("texto"); const cats = [...new Set(ts.map((t) => t.datos?.categoria || "Otros"))];
+  return seccion("Textos virales que funcionan", cats.length ? cats.map((c) => { const xs = ts.filter((t) => (t.datos?.categoria || "Otros") === c); const nota = xs[0]?.datos?.nota;
+    return `<h3>${esc(c)}${nota ? ` <small class="ayuda">· ${esc(nota)}</small>` : ""}</h3>${xs.map((t) => `<div class="item-fila" style="align-items:flex-start"><span style="flex:1"><b id="tx${t.id}">${esc(t.titulo)}</b>${t.texto ? `<br><small class="ayuda">${esc(t.texto)}</small>` : ""}</span><button class="btn peq" data-copiar="tx${t.id}">${icono("copiar")}Copiar</button></div>`).join("")}`; }).join("") : vacio("Aún no hay textos"),
+    { ayuda: "Plantillas de texto en pantalla. Cambia la X por tu nicho (p. ej. «Don't show this to a cat mom…»). Puedes pegarlas al elegir el texto de un vídeo en el Workflow." });
+} };
+VISTAS.canciones = { titulo: "Canciones", pintar() {
+  const cs = dropsDe("cancion"); const enlace = cs.find((c) => urlOk(c.enlace))?.enlace;
+  const msj = "Descarga las canciones del club (las de Biblioteca → Canciones de la web de Scale Club HQ) en datos/musica/club y úsalas en mis vídeos.";
+  return seccion("Canciones que más estamos usando", cs.length ? `<div class="copiar-fila" style="margin-bottom:12px">${enlace ? `<a class="btn primario peq" target="_blank" rel="noopener" href="${esc(enlace)}">${icono("externo")}Abrir la carpeta en Drive</a>` : `<span class="chip">Carpeta de Drive: muy pronto</span>`}</div>
+    ${cs.map((c) => `<div class="item-fila"><b class="mono">${String(c.datos?.orden || "").padStart(2, "0")}</b><span style="flex:1">${esc(c.titulo)}</span><small class="ayuda">${icono("play")} empieza en ${mmss(c.datos?.inicio)}</small></div>`).join("")}`
+    : vacio("Aún no hay canciones"), { ayuda: "Ordenadas por las que más usamos en los vídeos que funcionan. El segundo de inicio es el trozo que usamos." })
+    + seccion("Que tu Claude las descargue", `<p class="ayuda">Pégalo en un chat de la pestaña Code (carpeta ScaleClub). Las descarga una vez y ya te salen en «Elegir canción» de tus vídeos.</p>${cajaCopiar("msjCanciones", msj, "Copiar mensaje")}`);
 } };
 
 const CONEX = [
@@ -1948,6 +1986,7 @@ function enlazar() {
     if ((b = t.closest("[data-ok]"))) return conBoton(b, async () => { await api("POST", `/oks/${b.dataset.ok}`, { decision: b.dataset.dec, ...(b.dataset.op != null ? { opcion: +b.dataset.op } : {}) }); toast(b.dataset.dec === "aprobar" ? "Aprobado: tu Claude sigue solo" : "Rechazado"); await refrescar(); });
     if ((b = t.closest("[data-tanda]"))) return conBoton(b, async () => { await api("POST", `/tandas/${b.dataset.tanda}`, { accion: b.dataset.acc }); await refrescar(); });
     if ((b = t.closest("[data-voz]"))) return modalVoz(b.dataset.voz);
+    if ((b = t.closest("#bAngulos"))) return conBoton(b, async () => { await api("POST", `/productos/${encodeURIComponent($("#angProd").value)}/angulos`, { nota: $("#angNota").value.trim() }); toast("Pedido: tu Claude los crea en su próxima sesión"); await refrescar(); });
     if ((b = t.closest("[data-quitar]"))) { SEL.delete(b.dataset.quitar); guardarSel(); return navegar(); }
     if ((b = t.closest("[data-dia]"))) { diaSel = b.dataset.dia === PANEL.hoy ? "" : b.dataset.dia; if (diaSel) sessionStorage.setItem("wf.dia", diaSel); else sessionStorage.removeItem("wf.dia"); return navegar(); }
     if ((b = t.closest("[data-limpiar]"))) { SEL.clear(); guardarSel(); return navegar(); }
