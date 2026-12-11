@@ -1147,6 +1147,14 @@ iframe.video{border:0;display:block;border-radius:12px}
 .ec2-falta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#F5F9FF;border:1.5px dashed var(--linea);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--pizarra)}
 .ec2-falta .mono{font-size:12px;word-break:break-all}
 .lote-espera{margin-left:auto}
+.marca-textos{margin-top:12px}.marca-txt{align-items:flex-start}.marca-txt>b{min-width:150px;font-size:13px;color:var(--pizarra);padding-top:6px}
+.marca-txt>span{white-space:pre-wrap;word-break:break-word;padding-top:6px}
+.marca-paleta{display:flex;gap:8px;flex-wrap:wrap}
+.color-muestra{display:flex;gap:8px;align-items:center;font:inherit;background:#fff;border:1.5px solid var(--linea);border-radius:12px;padding:6px 10px 6px 6px;cursor:pointer;text-align:left}
+.color-muestra i{width:30px;height:30px;border-radius:8px;border:1px solid rgba(11,27,58,.12);flex:none}
+.color-muestra>span{display:grid;line-height:1.2}.color-muestra small{color:var(--pizarra);font-size:11.5px}
+.marca-prompts{margin-top:10px}.marca-prompts summary{cursor:pointer;font-weight:600;color:var(--tinta)}
+.marca-pedir{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}.marca-pedir .campo{flex:1;min-width:220px;margin-bottom:0}
 .pendiente-autor{background:#FFF1D6;border-radius:12px;padding:10px 12px;font-family:var(--f-mono);font-size:12.5px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -1856,7 +1864,8 @@ VISTAS.productos = { titulo: "Mis productos", pintar() {
       <button class="btn primario" type="submit">${icono("mas")}Añadir</button></form><div id="avisoMuse"></div>`, { ayuda: "No hace falta explicarle nada a Claude: lo verá solo en su próxima sesión." })
     + seccion("Tus productos", PANEL.productos.length ? PANEL.productos.map((p) => `<article class="cadena"><div class="cadena-cab"><b>${esc(p.codigo)} · ${esc(p.nombre)}</b>${sel(p)}</div>
       <div style="display:flex;gap:12px;align-items:center">${foto(p)}<div><div class="fases">${ETAPAS.map(([e, t]) => { const k = ETAPAS.findIndex(([x]) => x === p.etapa); const j = ETAPAS.findIndex(([x]) => x === e); return `<span class="fase ${j < k ? "hecha" : j === k ? "ahora" : ""}">${t}${p.fases?.[e]?.progreso != null ? ` ${p.fases[e].progreso}%` : ""}</span>`; }).join("")}</div>
-      <small class="ayuda">${esc(p.idioma)} · ${esc(p.moneda)} · ${p.fotos.length} fotos${p.fotos.length ? "" : " · ⚠️ falta foto"}</small></div></div>
+      <small class="ayuda">${esc(p.idioma)} · ${esc(p.moneda)} · ${p.fotos.length} fotos${p.fotos.length ? "" : " · ⚠️ falta foto"}</small>
+      ${estadoMarca(p) === "hecha" ? `<small class="ayuda" style="display:block;margin-top:4px">Marca: <a class="enlace" href="#marca">${esc(p.marca.nombre)}</a></small>` : estadoMarca(p) === "pedido" ? `<small class="ayuda" style="display:block;margin-top:4px">Marca: pedida · <a class="enlace" href="#marca">ver</a></small>` : ""}</div></div>
       <div class="cadena-pie"><label class="btn peq">${icono("mas")}Foto<input type="file" accept="image/*" data-foto="${p.id}" hidden></label>
         <label class="interruptor"><input type="checkbox" data-probando="${p.id}" ${p.probando ? "checked" : ""}> En pruebas</label>
         <button class="btn peq fantasma" data-archivar="${p.id}">${icono("papelera")}Archivar</button></div></article>`).join("") : vacio("Sin productos todavía"));
@@ -1867,8 +1876,31 @@ function imagenesMarca(p) {
   if (!xs.length) return `<p class="nota">Aún sin imágenes.</p>`;
   return `<div class="marca-imgs">${xs.map((x) => `<figure><a href="${esc(x.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.url)}" alt=""></a><figcaption>${esc(x.titulo)}</figcaption>${urlOk(x.descarga) ? `<a class="btn peq marca-bajar" href="${esc(x.descarga)}" download="${esc(nombreDescarga(x.descarga, `${p.marca?.nombre ? `${p.marca.nombre} - ` : ""}${x.titulo}.png`))}">${icono("flecha")}Descargar</a>` : ""}</figure>`).join("")}</div>`;
 }
-VISTAS.marca = { titulo: "Marca", pintar: () => seccion("Marca", PANEL.productos.length ? PANEL.productos.map((p) => `<article class="cadena"><div class="cadena-cab"><b>${esc(p.codigo)} · ${esc(p.marca?.nombre || p.nombre)}</b>${chip(p.fases?.marca?.estado || (["videos", "tienda", "publicar"].includes(p.etapa) ? "hecho" : "cola"))}</div>
-  ${p.marca?.nombre && p.marca.nombre !== p.nombre ? `<small class="ayuda">${esc(p.nombre)}</small>` : ""}${imagenesMarca(p)}</article>`).join("") : vacio("Sin productos"), { ayuda: "Tu Claude hace la marca (nombre, logo, caja, hojas de vistas en fondo blanco) en la fase Marca y te pide OK si gasta. Las imágenes salen aquí para descargarlas." }) };
+const estadoMarca = (p) => (p.pedido_marca ? "pedido" : p.marca?.textos || p.marca?.imagenes?.length ? "hecha" : "sin");
+const chipMarca = (p) => { const e = estadoMarca(p); return e === "pedido" ? `<span class="chip est-cola">Pedido · ${esc(fechaCorta(p.pedido_marca.pedido))}</span>` : e === "hecha" ? `<span class="chip est-hecho">Hecha</span>` : `<span class="chip est-parado">Sin marca</span>`; };
+const hexOk = (h) => (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(h || "")) ? String(h) : "");
+function textosMarca(p) {
+  const t = p.marca?.textos; if (!t) return "";
+  const k = `mt${p.id}`;
+  const fila = (campo, etiqueta, texto) => texto ? `<div class="item-fila marca-txt"><b>${esc(etiqueta)}</b><span id="${k}-${campo}">${esc(texto)}</span><button class="btn peq" data-copiar="${k}-${campo}">${icono("copiar")}Copiar</button></div>` : "";
+  const pal = (t.paleta || []).filter((c) => hexOk(c.hex));
+  const prompt = (campo, etiqueta, texto) => texto ? `<p class="ayuda" style="margin:10px 0 4px"><b>${esc(etiqueta)}</b></p>${cajaCopiar(`${k}-${campo}`, texto, "Copiar prompt")}` : "";
+  return `<div class="marca-textos">
+    ${fila("nombre", "Nombre", t.nombre)}${fila("handle", "Handle", t.handle)}
+    ${t.por_que ? `<p class="ayuda" style="margin:2px 0 8px">${icono("chispa")} ${esc(t.por_que)}</p>` : ""}
+    ${fila("palabra", "Palabra de comentario", t.palabra)}${fila("cta", "CTA", t.cta)}${fila("descripcion", "Descripción", t.descripcion)}
+    ${fila("bio_instagram", "Bio de Instagram", t.bio_instagram)}${fila("bio_tiktok", "Bio de TikTok", t.bio_tiktok)}
+    ${pal.length ? `<div class="item-fila marca-txt"><b>Paleta</b><div class="marca-paleta">${pal.map((c, i) => `<button type="button" class="color-muestra" data-copiar="${k}-c${i}" title="Copiar ${esc(c.hex)}"><i style="background:${hexOk(c.hex)}"></i><span><span class="mono" id="${k}-c${i}">${esc(c.hex)}</span><small>${esc(c.funcion)}</small></span></button>`).join("")}</div><span></span></div>` : ""}
+    ${fila("tipografia", "Tipografía", t.tipografia)}
+    ${t.notas ? `<p class="ayuda" style="margin-top:8px">${esc(t.notas)}</p>` : ""}
+    ${t.logo_prompt || t.icono_prompt ? `<details class="marca-prompts"><summary>Prompts del logo y del icono</summary>${prompt("logo_prompt", "Logo", t.logo_prompt)}${prompt("icono_prompt", "Icono", t.icono_prompt)}</details>` : ""}</div>`;
+}
+VISTAS.marca = { titulo: "Marca", pintar: () => seccion("Marca", PANEL.productos.length ? PANEL.productos.map((p) => { const e = estadoMarca(p); return `<article class="cadena" id="marca-${esc(p.id)}"><div class="cadena-cab"><b>${esc(p.codigo)} · ${esc(p.marca?.nombre || p.nombre)}</b>${chipMarca(p)}</div>
+  <small class="ayuda">${p.marca?.nombre && p.marca.nombre !== p.nombre ? `${esc(p.nombre)} · ` : ""}${esc(p.mercado_txt || "")} · ${esc(p.idioma || "")}</small>
+  ${p.pedido_marca ? `<p class="nota">${icono("reloj")} Tu Claude la crea en su próxima sesión${p.pedido_marca.nota ? ` («${esc(p.pedido_marca.nota)}»)` : ""}. Los textos no gastan; para el logo y el icono te pide OK.</p>` : ""}
+  ${p.marca?.imagenes?.length || e === "hecha" ? imagenesMarca(p) : ""}${textosMarca(p)}
+  <div class="marca-pedir"><label class="campo"><span>¿Algo que quieras? (opcional)</span><input data-marca-nota="${esc(p.id)}" maxlength="1000" placeholder="Ej.: estilo gótico · nombre en alemán · colores pastel" value="${esc(p.pedido_marca?.nota || "")}"></label>
+    <button class="btn ${e === "sin" ? "primario" : ""} peq" data-marca="${esc(p.id)}">${icono("chispa")}${p.pedido_marca ? "Cambiar el pedido" : e === "hecha" ? "Rehacer marca" : "Crear marca"}</button></div></article>`; }).join("") : vacio("Sin productos", "Mis productos → Añadir: nombre, foto y mercado.", "productos"), { ayuda: "Pulsa «Crear marca» y tu Claude te hace la marca completa en el idioma de tu mercado: nombre, handle, CTA, descripción, bios, colores, tipografía, logo e icono. Aquí lo descargas y lo copias." }) };
 VISTAS.tienda = { titulo: "Mi tienda", pintar: () => seccion("Mi tienda (Shopify)", `<p>Tu Claude monta la tienda en borrador con el conector de Shopify, en el idioma y la moneda de cada mercado (con selector de país e idioma y aviso automático). Tú solo la publicas.</p>
   <p>Estado del conector de Shopify: ${estadoConex("shopify")}</p>${PANEL.productos.map((p) => `<div class="item-fila"><b class="mono">${esc(p.codigo)}</b><span>${esc(p.nombre)} · ${esc(p.mercado_txt)}</span>${chip(p.fases?.tienda?.estado || (p.etapa === "publicar" ? "hecho" : "cola"))}</div>`).join("")}`, { ayuda: "Vista completa: próximamente." }) };
 const codigoEntrega = (e) => todosItems().find((i) => i.id === e.item_id)?.codigo || e.titulo;
@@ -1986,6 +2018,7 @@ function enlazar() {
     if ((b = t.closest("[data-ok]"))) return conBoton(b, async () => { await api("POST", `/oks/${b.dataset.ok}`, { decision: b.dataset.dec, ...(b.dataset.op != null ? { opcion: +b.dataset.op } : {}) }); toast(b.dataset.dec === "aprobar" ? "Aprobado: tu Claude sigue solo" : "Rechazado"); await refrescar(); });
     if ((b = t.closest("[data-tanda]"))) return conBoton(b, async () => { await api("POST", `/tandas/${b.dataset.tanda}`, { accion: b.dataset.acc }); await refrescar(); });
     if ((b = t.closest("[data-voz]"))) return modalVoz(b.dataset.voz);
+    if ((b = t.closest("[data-marca]"))) return conBoton(b, async () => { const id = b.dataset.marca, nota = (vista.querySelector(`[data-marca-nota="${CSS.escape(id)}"]`)?.value || "").trim(); await api("POST", `/productos/${encodeURIComponent(id)}/marca`, { nota }); toast("Pedido: tu Claude hace la marca en su próxima sesión"); await refrescar(); });
     if ((b = t.closest("#bAngulos"))) return conBoton(b, async () => { await api("POST", `/productos/${encodeURIComponent($("#angProd").value)}/angulos`, { nota: $("#angNota").value.trim() }); toast("Pedido: tu Claude los crea en su próxima sesión"); await refrescar(); });
     if ((b = t.closest("[data-quitar]"))) { SEL.delete(b.dataset.quitar); guardarSel(); return navegar(); }
     if ((b = t.closest("[data-dia]"))) { diaSel = b.dataset.dia === PANEL.hoy ? "" : b.dataset.dia; if (diaSel) sessionStorage.setItem("wf.dia", diaSel); else sessionStorage.removeItem("wf.dia"); return navegar(); }
