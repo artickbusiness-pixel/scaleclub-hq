@@ -1156,6 +1156,21 @@ iframe.video{border:0;display:block;border-radius:12px}
 .marca-prompts{margin-top:10px}.marca-prompts summary{cursor:pointer;font-weight:600;color:var(--tinta)}
 .marca-pedir{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}.marca-pedir .campo{flex:1;min-width:220px;margin-bottom:0}
 .pendiente-autor{background:#FFF1D6;border-radius:12px;padding:10px 12px;font-family:var(--f-mono);font-size:12.5px}
+/* «Los 20 vídeos más virales de hoy» (banner de Inicio) y su lista completa en Radar · Buscar producto */
+.virales-banner{border-radius:22px;padding:18px 18px 8px;margin-bottom:22px;background:linear-gradient(135deg,#0B1B3A 0%,#16307A 55%,#2563EB 100%);box-shadow:var(--sombra-tarjeta);color:#fff}
+.virales-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.virales-cab h2{margin:0;font-family:var(--f-titulo);font-weight:800;font-size:20px;color:#fff;display:flex;gap:8px;align-items:center}
+.virales-cab h2 .ico{color:#7DD3FC}.virales-cab small{color:#BFD3FF;font-size:13px}
+.virales-cab .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+.carrusel{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
+.carrusel .nuevo{scroll-snap-align:start;color:var(--tinta)}
+.nuevo-media img.viral-mini{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
+.nuevo .nuevo-nombre{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nuevo .reel-texto.viral-gancho{font-size:12.5px;color:var(--pizarra);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nuevo .chip-anadido{font-size:12px}
+.aviso-radar{background:#FFF1D6;border-radius:14px;padding:12px 14px;margin-top:12px;color:#6B4A00}
+.aviso-radar ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+@media (max-width:700px){.carrusel{grid-auto-columns:148px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1283,7 +1298,7 @@ function pintarSinAcceso(msg) {
 
 // ---------------- armazón (mismo esquema que la app: Inicio, Workflow, Mis productos, Marca, Mi tienda, Oficina…)
 const MENU = [[null, [["inicio", "Inicio", "inicio"], ["workflow", "Workflow", "workflow"], ["productos", "Mis productos", "productos"], ["marca", "Marca", "marca"], ["tienda", "Mi tienda", "tienda"]]],
-  ["Herramientas", [["radar", "Buscar producto", "buscar"], ["angulos", "Creador de ángulos", "variantes"]]],
+  ["Radar", [["radar", "Radar · Buscar producto", "buscar"]]], ["Herramientas", [["angulos", "Creador de ángulos", "variantes"]]],
   ["Biblioteca", [["videos", "Mis vídeos", "videos"], ["ganchos", "Ganchos y conceptos", "ganchos"], ["textos", "Textos virales", "textos"], ["canciones", "Canciones", "canciones"]]], ["Equipo", [["oficina", "Oficina", "agentes"]]], ["Cuenta", [["conexiones", "Conexiones", "ajustes"]]]];
 function armazon() {
   $("#raiz").innerHTML = `<div class="app"><aside class="lateral" id="lateral">
@@ -1311,15 +1326,38 @@ function cabecera() {
 
 // ---------------- vistas
 const VISTAS = {};
+// ---------------- «Los 20 vídeos más virales de hoy» (los mismos para todos; los publica el Radar del club cada mañana)
+const puntosViral = (v) => v.puntuacion ?? Math.round(((v.comentarios || 0) * 8 + (v.likes || 0) + (v.visitas || 0) * 0.02) * ({ A: 1.3, B: 1.1 }[v.nivel] || 1));
+const diaVirales = () => { const f = PANEL.virales?.[0]?.fecha; return !f || f === PANEL.hoy ? "de hoy" : `del ${new Date(f + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" })}`; };
+function tarjetaViral(v, puesto) {
+  const media = v.imagen_url ? `<img class="viral-mini" loading="lazy" src="${esc(v.imagen_url)}" alt="">` : `<div class="video-vacio">${icono("videos")}<span>${esc(v.nicho || "Vídeo viral")}</span></div>`;
+  return `<article class="nuevo"><div class="nuevo-media">${urlOk(v.enlace) ? `<a href="${esc(v.enlace)}" target="_blank" rel="noopener">${media}</a>` : media}
+      ${puesto ? `<span class="puesto">${puesto}</span>` : ""}${v.nivel ? `<span class="nivel nivel-${esc(v.nivel)}">${esc(v.nivel)}</span>` : ""}</div>
+    <div class="nuevo-info"><b class="nuevo-nombre">${esc(v.titulo)}</b>
+      <div class="metricas">${v.likes != null ? `<span>${icono("corazon")}${num(v.likes)}</span>` : ""}${v.comentarios != null ? `<span>${icono("comentario")}${num(v.comentarios)}</span>` : ""}${v.visitas != null ? `<span>${icono("ojo")}${num(v.visitas)}</span>` : ""}</div>
+      ${v.cuenta || v.nicho ? `<div class="reel-cuenta">${esc(v.cuenta || "")}${v.cuenta && v.nicho ? " · " : ""}${v.nicho ? `<span class="ayuda">${esc(v.nicho)}</span>` : ""}</div>` : ""}
+      ${v.gancho ? `<p class="reel-texto viral-gancho">«${esc(v.gancho)}»</p>` : ""}
+      ${v.por_que ? `<details class="plegable mini"><summary>Por qué funciona</summary><p>${esc(v.por_que)}</p></details>` : ""}
+      <div class="nuevo-acciones">${urlOk(v.enlace) ? `<a class="enlace-ext" target="_blank" rel="noopener" href="${esc(v.enlace)}">${icono("externo")}Ver original</a>` : ""}
+        ${v.anadido ? `<span class="chip est-hecho chip-anadido">En tus productos</span>` : `<button type="button" class="btn peq primario" data-drop="${esc(v.id)}" title="Añadir a mis productos">${icono("mas")}Me interesa</button>`}</div></div></article>`;
+}
+function bannerVirales() {
+  const vs = (PANEL.virales || []).slice().sort((a, b) => puntosViral(b) - puntosViral(a)).slice(0, 20);
+  if (!vs.length) return "";
+  return `<section class="virales-banner"><div class="virales-cab"><div><h2>${icono("rayo")}Los ${vs.length} vídeos más virales ${diaVirales()}</h2><small>Productos que están vendiendo ahora con vídeos orgánicos · se actualiza cada mañana</small></div>
+    <a class="btn peq" href="#radar">${icono("buscar")}Ver todos</a></div><div class="carrusel">${vs.map((v, i) => tarjetaViral(v, i + 1)).join("")}</div></section>`;
+}
+
 VISTAS.inicio = { titulo: "Inicio", pintar() {
   const c = PANEL.config;
-  if (!c.mercado || !c.arranque) return primeraVez();
+  if (!c.mercado || !c.arranque) return bannerVirales() + primeraVez();
   const pend = PANEL.oks;
   const hoyT = PANEL.tandas.filter((t) => t.fecha === PANEL.hoy);
   const prob = PANEL.productos.filter((p) => p.probando);
   let h = "";
   if (!PANEL.conexiones.hora || !c.kit_version) h += seccion("Prepara tu ordenador", `<p>Aún falta conectar Claude. Ve a <a class="enlace" href="#conexiones">Conexiones</a> y sigue los pasos (10 minutos, una vez).</p>`);
   const lotes = lotesPendientes();
+  h = bannerVirales() + h;
   h += seccion("Esperan tu OK", pend.length || lotes.length || preguntas().length ? lotes.map(tarjetaLoteInicio).join("") + (preguntas().length ? `<article class="cadena"><div class="cadena-cab"><b>Claude te pregunta (${preguntas().length})</b><span class="chip est-esperando_ok">Responde</span></div><div class="cadena-pie"><a class="btn peq primario" href="#workflow/2">${icono("comentario")}Responder</a></div></article>` : "") + pend.map(tarjetaOk).join("") : vacio("Nada que aprobar", "Cuando Claude necesite gastar fuera de una tanda o decidir algo, aparecerá aquí.", "ok"));
   h += seccion("Hoy", `<h3>Productos en pruebas</h3>${prob.length ? `<div class="rejilla prods">${prob.map((p) => `<a class="tarjeta-prod" href="#productos">${foto(p)}<span class="tarjeta-prod-txt"><b>${esc(p.codigo)} · ${esc(p.nombre)}</b><small>${esc(p.mercado_txt)} · fase ${esc(p.etapa)}</small></span></a>`).join("")}</div>` : vacio("Ningún producto en pruebas", "Añade uno en Mis productos o deja que el Radar te busque.", "productos")}
     <h3>Tanda de hoy</h3>${hoyT.length ? hoyT.map(tarjetaTanda).join("") : vacio("Hoy no has pedido vídeos", "Ve al Workflow, elige y pulsa «Hacer presupuesto».", "workflow")}`,
@@ -1914,14 +1952,31 @@ VISTAS.oficina = { titulo: "Oficina", pintar() {
   const tr = PANEL.trabajos.map((t) => `<div class="item-fila"><b>${esc(t.trabajo)}</b><small>${esc(t.paso || t.detalle || "")}${t.progreso != null ? ` · ${t.progreso}%` : ""}</small>${chip(t.estado)}</div>`).join("");
   return seccion("Tu equipo, en directo", col, { ayuda: `Último contacto de tu Claude: ${PANEL.config.ultimo_contacto ? fechaCorta(PANEL.config.ultimo_contacto) : "nunca"}.` }) + (tr ? seccion("Otros trabajos", tr) : "");
 } };
-VISTAS.radar = { titulo: "Buscar producto", async pintar() {
+let virNivel = "todos", virOrden = "puntos";
+function listaVirales() {
+  const todos = PANEL.virales || [];
+  if (!todos.length) return vacio("Aún no hay vídeos virales publicados", "Cada mañana aparecen aquí los 20 productos con más tirón del Radar del club.", "buscar");
+  const n = (k) => todos.filter((v) => k === "todos" || v.nivel === k).length;
+  const ord = { likes: (a, b) => (b.likes || 0) - (a.likes || 0), comentarios: (a, b) => (b.comentarios || 0) - (a.comentarios || 0) }[virOrden] || ((a, b) => puntosViral(b) - puntosViral(a));
+  const rank = new Map(todos.slice().sort((a, b) => puntosViral(b) - puntosViral(a)).map((v, i) => [v.id, i + 1]));
+  const lista = todos.filter((v) => virNivel === "todos" || v.nivel === virNivel).sort(ord);
+  return `<div class="barra-herr"><div class="pestanas">${[["todos", "Todos"], ["A", "Nivel A"], ["B", "Nivel B"], ["C", "Nivel C"]].map(([k, tx]) => `<button type="button" class="${virNivel === k ? "activa" : ""}" data-vnivel="${k}">${tx}<em>${n(k)}</em></button>`).join("")}</div>
+      <div class="filtros"><select id="selVirOrden" aria-label="Ordenar"><option value="puntos" ${virOrden === "puntos" ? "selected" : ""}>Mejor puntuación</option><option value="comentarios" ${virOrden === "comentarios" ? "selected" : ""}>Más comentarios</option><option value="likes" ${virOrden === "likes" ? "selected" : ""}>Más likes</option></select></div></div>
+    <p class="explica">${icono("chispa")}Puntos = comentarios × 8 + likes + 2 % de las visitas; ×1,3 si es nivel A y ×1,1 si es B. Los comentarios pesan más: son gente preguntando dónde comprarlo. «Me interesa» lo añade a Mis productos.</p>
+    ${lista.length ? `<div class="rejilla nuevos">${lista.map((v) => tarjetaViral(v, rank.get(v.id))).join("")}</div>` : vacio("No hay vídeos con este filtro", "", "buscar")}`;
+}
+VISTAS.radar = { titulo: "Radar · Buscar producto", async pintar() {
   const r = PANEL.radar, c = PANEL.config.radar || {};
   const u = r.ultimo;
+  const tono = (p) => (p.ok ? "ok" : ["muse", "drive"].includes(p.clave) ? "error" : "espera");
   const lineas = [[r.hoy ? "ok" : "espera", r.hoy ? "Entrega de hoy recibida." : "La entrega de hoy aún no ha llegado (tu Claude la lee de Drive cada mañana)."],
-    ...(u ? [["ok", `Última: ${u.fecha} · ${u.importado?.reels || 0} reels · ${u.importado?.nuevos || 0} productos nuevos.`]] : []),
+    ...(r.pasos || []).map((p) => [tono(p), p.texto]),
+    ...(u ? [["ok", `Última entrega: ${u.fecha} · ${u.importado?.reels || 0} reels · ${u.importado?.nuevos || 0} productos nuevos.`]] : []),
     ...(u?.errores?.length ? [["error", `${u.errores.length} líneas no se pudieron leer.`]] : [])];
   const m = await api("GET", "/radar/mensaje");
-  return seccion("Estado del Radar", `<ul class="lineas-estado">${lineas.map(([t, x]) => `<li class="tono-${t}">${icono(t === "ok" ? "ok" : t === "error" ? "aviso" : "reloj")}<span>${esc(x)}</span></li>`).join("")}</ul>${u?.brief ? `<p class="reel-texto">${esc(u.brief)}</p>` : ""}`)
+  return seccion("Estado del Radar", `<ul class="lineas-estado">${lineas.map(([t, x]) => `<li class="tono-${t}">${icono(t === "ok" ? "ok" : t === "error" ? "aviso" : "reloj")}<span>${esc(x)}</span></li>`).join("")}</ul>${u?.brief ? `<p class="reel-texto">${esc(u.brief)}</p>` : ""}
+      ${r.aviso ? `<div class="aviso-radar"><b>${icono("aviso")} ${esc(r.aviso)}</b>${r.porque?.length ? `<ul>${r.porque.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>` : ""}`)
+    + seccion(`Los vídeos más virales ${diaVirales()}`, listaVirales(), { ayuda: "Del Radar del club: los mismos para todos los alumnos, aunque tu Radar aún no funcione." })
     + seccion("Activa tu Radar", `<ol><li><b>Abre Muse</b> (el agente de IA de Meta) en <a class="enlace" target="_blank" rel="noopener" href="https://muse.ai">muse.ai</a> o en la app Muse del móvil, con tu cuenta de Meta. En <b>Ajustes → Conectores</b>, conecta <b>Google Drive</b>: ahí te dejará cada mañana los vídeos.</li>
       <li><b>Elige qué quieres.</b> <div class="opciones" style="margin:8px 0">
         <label class="campo"><span>Nicho</span><input id="rNicho" value="${esc(c.nicho || "cualquiera")}" placeholder="cualquiera"></label>
@@ -2014,6 +2069,8 @@ function enlazar() {
   vista.addEventListener("click", async (e) => {
     const t = e.target;
     let b;
+    if (t.closest('[data-copiar="msjMuse"]')) api("POST", "/config", { radar: { enviado: true } }).then(cargar).catch(() => {});   // «Muse configurado» en el Estado del Radar
+    if ((b = t.closest("[data-vnivel]"))) { virNivel = b.dataset.vnivel; return navegar(); }
     if ((b = t.closest("[data-pv]"))) return conBoton(b, async () => { const v = b.dataset.val; await api("POST", "/config", { [b.dataset.pv]: b.dataset.pv === "quiere_drive" ? v === "1" : v }); await refrescar(); if (PANEL.config.mercado && PANEL.config.arranque) location.hash = PANEL.config.arranque === "radar" ? "#radar" : "#productos"; });
     if ((b = t.closest("[data-ok]"))) return conBoton(b, async () => { await api("POST", `/oks/${b.dataset.ok}`, { decision: b.dataset.dec, ...(b.dataset.op != null ? { opcion: +b.dataset.op } : {}) }); toast(b.dataset.dec === "aprobar" ? "Aprobado: tu Claude sigue solo" : "Rechazado"); await refrescar(); });
     if ((b = t.closest("[data-tanda]"))) return conBoton(b, async () => { await api("POST", `/tandas/${b.dataset.tanda}`, { accion: b.dataset.acc }); await refrescar(); });
@@ -2063,7 +2120,7 @@ function enlazar() {
       toast(tipo === "entregar" ? "Hecho: tu Claude lo entrega en su próxima sesión" : "Pedido: tu Claude lo cambia en su próxima sesión (sin gastar créditos)"); await refrescar();
     });
     if ((b = t.closest("[data-nuevo]"))) return conBoton(b, async () => { const d = await api("POST", `/nuevos/${b.dataset.nuevo}/anadir`, {}); await refrescar(); avisoMuse(d.aviso_muse); });
-    if ((b = t.closest("[data-drop]"))) return conBoton(b, async () => { const d = await api("POST", `/drops/${b.dataset.drop}/anadir`, {}); await refrescar(); avisoMuse(d.aviso_muse); });
+    if ((b = t.closest("[data-drop]"))) return conBoton(b, async () => { const d = await api("POST", `/drops/${b.dataset.drop}/anadir`, {}); toast(`Añadido a Mis productos: ${d.producto.codigo} · ${d.producto.nombre}`); await refrescar(); avisoMuse(d.aviso_muse); });
     if ((b = t.closest("[data-archivar]"))) return conBoton(b, async () => { const d = await api("POST", `/productos/${b.dataset.archivar}`, { archivado: true }); toast("Archivado"); await refrescar(); avisoMuse(d.aviso_muse); });
     if ((b = t.closest("[data-archentrega]"))) return conBoton(b, async () => { await api("POST", `/entregas/${b.dataset.archentrega}/archivar`, {}); await refrescar(); });
     if ((b = t.closest("#bLlave"))) { if (!confirm("El enlace actual dejará de funcionar y tendrás que volver a añadir el conector en Claude. ¿Seguro?")) return; return conBoton(b, async () => { const d = await api("POST", "/llave/nueva", {}); toast(d.aviso); await refrescar(); }); }
@@ -2078,6 +2135,7 @@ function enlazar() {
   vista.addEventListener("change", async (e) => {
     const t = e.target;
     try {
+      if (t.id === "selVirOrden") { virOrden = t.value; return navegar(); }
       if (t.dataset.mercado) { await api("POST", `/productos/${t.dataset.mercado}`, { mercado: t.value }); toast("Mercado cambiado"); await refrescar(); }
       if (t.dataset.probando) { await api("POST", `/productos/${t.dataset.probando}`, { probando: t.checked }); await cargar(); }
       if (t.dataset.foto && t.files[0]) { await api("POST", `/productos/${t.dataset.foto}/fotos`, { tipo: "image/jpeg", base64: await leerFoto(t.files[0]) }); toast("Foto subida"); await refrescar(); }
