@@ -1,0 +1,553 @@
+{
+ "panel": {
+  "ok": true,
+  "hoy": "2026-12-20",
+  "alumno": {
+   "nombre": "Alex Demo",
+   "email": "alex@ejemplo.test",
+   "estado": "activo"
+  },
+  "conector": {
+   "url": "https://ejemplo.invalid/mcp?k=DEMO"
+  },
+  "config": {
+   "mercado": "us",
+   "videos_por_dia": 3,
+   "ultimo_contacto": "2026-12-19T23:45:53.650365Z",
+   "quiere_drive": false
+  },
+  "productos": [
+   {
+    "id": "p1",
+    "codigo": "P1",
+    "slug": "lampara-nube",
+    "nombre": "Lámpara Nube",
+    "mercado": "us",
+    "mercado_txt": "EE. UU.",
+    "idioma": "inglés",
+    "notas": "Lámpara que proyecta nubes en el techo. Para dormitorios y habitaciones de estudiantes.",
+    "estado_txt": "proyector de nubes",
+    "fotos": [
+     {
+      "ruta": "x",
+      "url": "DEMO/producto.jpg"
+     }
+    ],
+    "creado": "2026-12-19T23:45:53.650365Z",
+    "marca": {
+     "nombre": "Cloudnook",
+     "textos": {
+      "bio_instagram": "Your room, but dreamier ☁️",
+      "descripcion": "Comment \"CLOUD\" and I'll send it to you",
+      "hashtags": "#roomdecor #cozyroom #nightlight #dormroom #aesthetic",
+      "paleta": [
+       {
+        "funcion": "principal",
+        "hex": "#2563EB"
+       },
+       {
+        "funcion": "acento",
+        "hex": "#F59E0B"
+       }
+      ]
+     },
+     "imagenes": [
+      {
+       "titulo": "Logo",
+       "url": "DEMO/mini.jpg"
+      },
+      {
+       "titulo": "Foto de ambiente",
+       "url": "DEMO/producto.jpg"
+      }
+     ]
+    }
+   },
+   {
+    "id": "p2",
+    "codigo": "P2",
+    "slug": "botella-termo",
+    "nombre": "Botella Termo",
+    "mercado": "us",
+    "mercado_txt": "EE. UU.",
+    "idioma": "inglés",
+    "notas": "Botella térmica de acero, 12 h caliente.",
+    "estado_txt": "botella térmica",
+    "fotos": [],
+    "creado": "2026-12-19T23:45:53.650365Z",
+    "marca": {
+     "nombre": "",
+     "textos": null,
+     "imagenes": []
+    }
+   }
+  ],
+  "tandas": [
+   {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "fecha": "2026-12-20",
+    "nombre": null,
+    "estado": "en_marcha",
+    "presupuesto": 240,
+    "unidad": "créditos",
+    "items": [
+     {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "tanda_id": "00000000-0000-4000-8000-0000000000a1",
+      "codigo": "P1-F1",
+      "producto_slug": "lampara-nube",
+      "tipo": "video",
+      "fase": "guion",
+      "estado": "esperando_ok",
+      "ultima": "Guion listo: espera tu OK",
+      "datos": {
+       "lote": {
+        "listo": true,
+        "creditos": 120,
+        "unidad": "créditos",
+        "duracion": 12
+       },
+       "concepto": "Habitación a oscuras: enciende la lámpara y el techo se llena de nubes.",
+       "gancho": "POV: you finally fixed your bedroom vibe ☁️",
+       "textos_opciones": [
+        {
+         "texto": "POV: you finally fixed your bedroom vibe ☁️",
+         "fuente": "propuesto"
+        },
+        {
+         "texto": "Don't show this to a night owl… 🌙",
+         "fuente": "galería"
+        }
+       ],
+       "cta": "Comment \"CLOUD\" and I'll send it to you"
+      },
+      "fuente": {
+       "tipo": "reel",
+       "titulo": "Reel de referencia",
+       "enlace": "https://www.instagram.com/reel/ejemplo/"
+      },
+      "creado": "2026-12-19T23:45:53.650365Z",
+      "actualizado": "2026-12-19T23:45:53.650365Z",
+      "miniatura_url": null,
+      "ref_miniatura_url": "DEMO/mini.jpg",
+      "ref_enlace": "https://www.instagram.com/reel/ejemplo/",
+      "resultado_url": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "tanda_id": "00000000-0000-4000-8000-0000000000a1",
+      "codigo": "P1-F2",
+      "producto_slug": "lampara-nube",
+      "tipo": "video",
+      "fase": "guion",
+      "estado": "esperando_ok",
+      "ultima": "Te ha hecho una pregunta",
+      "datos": {
+       "pregunta": {
+        "texto": "¿Prefieres que salga una persona o solo la habitación?"
+       }
+      },
+      "fuente": {
+       "tipo": "reel",
+       "titulo": "Reel de referencia",
+       "enlace": "https://www.instagram.com/reel/ejemplo/"
+      },
+      "creado": "2026-12-19T23:45:53.650365Z",
+      "actualizado": "2026-12-19T23:45:53.650365Z",
+      "miniatura_url": null,
+      "ref_miniatura_url": "DEMO/mini.jpg",
+      "ref_enlace": "https://www.instagram.com/reel/ejemplo/",
+      "resultado_url": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "tanda_id": "00000000-0000-4000-8000-0000000000a1",
+      "codigo": "P1-F3",
+      "producto_slug": "lampara-nube",
+      "tipo": "video",
+      "fase": "cola",
+      "estado": "cola",
+      "ultima": "En cola",
+      "datos": {},
+      "fuente": {
+       "tipo": "reel",
+       "titulo": "Reel de referencia",
+       "enlace": "https://www.instagram.com/reel/ejemplo/"
+      },
+      "creado": "2026-12-19T23:45:53.650365Z",
+      "actualizado": "2026-12-19T23:45:53.650365Z",
+      "miniatura_url": null,
+      "ref_miniatura_url": "DEMO/mini.jpg",
+      "ref_enlace": "https://www.instagram.com/reel/ejemplo/",
+      "resultado_url": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000104",
+      "tanda_id": "00000000-0000-4000-8000-0000000000a1",
+      "codigo": "P1-F4",
+      "producto_slug": "lampara-nube",
+      "tipo": "video",
+      "fase": "hecho",
+      "estado": "hecho",
+      "ultima": "Vídeo listo",
+      "datos": {
+       "texto_elegido": "Every night owl NEEDS this ☁️",
+       "cta": "Comment \"CLOUD\" 👇",
+       "confirmado": "2026-12-19T23:45:53.650365Z"
+      },
+      "fuente": {
+       "tipo": "reel",
+       "titulo": "Reel de referencia",
+       "enlace": "https://www.instagram.com/reel/ejemplo/"
+      },
+      "creado": "2026-12-19T23:45:53.650365Z",
+      "actualizado": "2026-12-19T23:45:53.650365Z",
+      "miniatura_url": null,
+      "ref_miniatura_url": "DEMO/mini.jpg",
+      "ref_enlace": "https://www.instagram.com/reel/ejemplo/",
+      "resultado_url": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000105",
+      "tanda_id": "00000000-0000-4000-8000-0000000000a1",
+      "codigo": "P2-V1",
+      "producto_slug": "botella-termo",
+      "tipo": "video",
+      "fase": "generacion",
+      "estado": "trabajando",
+      "ultima": "Generando los planos",
+      "datos": {
+       "confirmado": "2026-12-19T23:45:53.650365Z",
+       "texto_elegido": "Hot coffee at 5 pm? Yes."
+      },
+      "fuente": {
+       "tipo": "voz",
+       "titulo": "Vídeo a voz",
+       "idea": "Antes y después"
+      },
+      "creado": "2026-12-19T23:45:53.650365Z",
+      "actualizado": "2026-12-19T23:45:53.650365Z",
+      "miniatura_url": null,
+      "ref_miniatura_url": "DEMO/mini.jpg",
+      "ref_enlace": "https://www.instagram.com/reel/ejemplo/",
+      "resultado_url": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000106",
+      "tanda_id": "00000000-0000-4000-8000-0000000000a1",
+      "codigo": "P2-F1",
+      "producto_slug": "botella-termo",
+      "tipo": "video",
+      "fase": "hecho",
+      "estado": "hecho",
+      "ultima": "Cambiar canción",
+      "datos": {
+       "texto_elegido": "Hide this from every coffee lover ☕",
+       "musica_pedida": {
+        "cancion": {
+         "nombre": "Canción del club 1"
+        },
+        "inicio": 12
+       }
+      },
+      "fuente": {
+       "tipo": "reel",
+       "titulo": "Reel de referencia",
+       "enlace": "https://www.instagram.com/reel/ejemplo/"
+      },
+      "creado": "2026-12-19T23:45:53.650365Z",
+      "actualizado": "2026-12-19T23:45:53.650365Z",
+      "miniatura_url": null,
+      "ref_miniatura_url": "DEMO/mini.jpg",
+      "ref_enlace": "https://www.instagram.com/reel/ejemplo/",
+      "resultado_url": "DEMO/video.mp4"
+     }
+    ]
+   }
+  ],
+  "canciones": [
+   {
+    "id": "club-1",
+    "nombre": "Canción del club 1",
+    "url": null,
+    "duracion": 30,
+    "por_segundo": 2,
+    "picos": [
+     10,
+     30,
+     50,
+     70,
+     90,
+     60,
+     40,
+     80,
+     95,
+     70,
+     10,
+     30,
+     50,
+     70,
+     90,
+     60,
+     40,
+     80,
+     95,
+     70,
+     10,
+     30,
+     50,
+     70,
+     90,
+     60,
+     40,
+     80,
+     95,
+     70,
+     10,
+     30,
+     50,
+     70,
+     90,
+     60,
+     40,
+     80,
+     95,
+     70,
+     10,
+     30,
+     50,
+     70,
+     90,
+     60,
+     40,
+     80,
+     95,
+     70,
+     10,
+     30,
+     50,
+     70,
+     90,
+     60,
+     40,
+     80,
+     95,
+     70
+    ],
+    "inicio": 8,
+    "origen": "club"
+   },
+   {
+    "id": "club-2",
+    "nombre": "Canción del club 2",
+    "url": null,
+    "duracion": 20,
+    "por_segundo": 2,
+    "picos": [
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90,
+     20,
+     60,
+     40,
+     90
+    ],
+    "inicio": 0,
+    "origen": "club"
+   }
+  ],
+  "oks": [],
+  "entregas": [
+   {
+    "id": "e1",
+    "item_id": "00000000-0000-4000-8000-000000000104",
+    "producto_slug": "lampara-nube",
+    "titulo": "Lámpara Nube P1-F4",
+    "descripcion": "Comment \"CLOUD\" 👇 #roomdecor #cozyroom #nightlight #dormroom #aesthetic",
+    "creado": "2026-12-19T23:45:53.650365Z",
+    "video_url": "DEMO/video.mp4",
+    "descarga_url": "DEMO/video.mp4",
+    "miniatura_url": null
+   }
+  ],
+  "trabajos": [
+   {
+    "id": "t1",
+    "trabajo": "marca-botella-termo",
+    "producto_slug": "botella-termo",
+    "paso": "Proponiendo nombres",
+    "estado": "en_marcha",
+    "creado": "2026-12-19T23:45:53.650365Z",
+    "actualizado": "2026-12-19T23:45:53.650365Z"
+   }
+  ],
+  "radar": {
+   "hoy": null,
+   "aviso": ""
+  },
+  "nuevos": [],
+  "drops": [
+   {
+    "id": "d1",
+    "tipo": "texto",
+    "titulo": "Don't show this to a X…",
+    "texto": "No le enseñes esto a un X…",
+    "datos": {
+     "categoria": "Connotación negativa",
+     "nota": "los que más engagement dan",
+     "orden": 1
+    }
+   },
+   {
+    "id": "d2",
+    "tipo": "texto",
+    "titulo": "Hide this from X",
+    "texto": "Escóndele esto a X",
+    "datos": {
+     "categoria": "Connotación negativa",
+     "orden": 2
+    }
+   },
+   {
+    "id": "d3",
+    "tipo": "texto",
+    "titulo": "X fans RUN don't walk",
+    "texto": "Fans de X, no caminéis, CORRED",
+    "datos": {
+     "categoria": "Run-to",
+     "orden": 3
+    }
+   },
+   {
+    "id": "d4",
+    "tipo": "texto",
+    "titulo": "POV: You find the perfect gift for your X",
+    "texto": "POV: encuentras el regalo perfecto para tu X",
+    "datos": {
+     "categoria": "Regalo",
+     "orden": 4
+    }
+   },
+   {
+    "id": "d5",
+    "tipo": "gancho",
+    "titulo": "El Unboxing Rápido",
+    "texto": "Cenital: se abre la caja en 1 s y aparece el producto.",
+    "datos": {
+     "id": "unboxing",
+     "familia": "Unboxing",
+     "segundos": "0–3 s",
+     "idea": "Cenital fijo: la caja se abre de golpe y aparece el producto.",
+     "por_que": "El movimiento brusco frena el dedo.",
+     "texto_que_llevo": "Don't show this to a X…"
+    }
+   },
+   {
+    "id": "d6",
+    "tipo": "cancion",
+    "titulo": "Canción del club 1",
+    "datos": {}
+   }
+  ],
+  "virales": [
+   {
+    "id": "v1",
+    "titulo": "Organizador de cables",
+    "nicho": "Escritorio",
+    "nivel": "A",
+    "likes": 120000,
+    "visitas": 2100000,
+    "enlace": "https://www.instagram.com/reel/ejemplo2/",
+    "imagen_url": "DEMO/mini.jpg",
+    "por_que": "Problema diario y antes/después claro.",
+    "anadido": false
+   }
+  ]
+ },
+ "ideas": {
+  "lampara-nube": [
+   {
+    "id": "00000000-0000-4000-8000-000000000201",
+    "tipo": "reel",
+    "clave": "F5",
+    "cuenta": "@cuenta_demo",
+    "enlace": "https://www.instagram.com/reel/ejemplo3/",
+    "texto": "This lamp changed my room",
+    "likes": 45000,
+    "comentarios": 800,
+    "visitas": 900000,
+    "miniatura_url": "DEMO/mini.jpg"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000202",
+    "tipo": "reel",
+    "clave": "F6",
+    "cuenta": "@otra_demo",
+    "enlace": "https://www.instagram.com/reel/ejemplo4/",
+    "texto": "POV: cozy night in",
+    "likes": 12000,
+    "miniatura_url": "DEMO/producto.jpg"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000203",
+    "tipo": "angulo",
+    "clave": "A1",
+    "titulo": "Estudiante que no puede dormir en la residencia",
+    "gancho": "Dorm rooms don't have to be sad ☁️",
+    "concepto": "Antes: luz fría; después: nubes.",
+    "por_que": "Problema diario."
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000204",
+    "tipo": "gancho",
+    "clave": "G1",
+    "texto": "Every night owl NEEDS this"
+   }
+  ],
+  "botella-termo": [
+   {
+    "id": "00000000-0000-4000-8000-000000000205",
+    "tipo": "reel",
+    "clave": "F2",
+    "cuenta": "@termo_demo",
+    "enlace": "https://www.instagram.com/reel/ejemplo5/",
+    "texto": "Still hot after 12 hours",
+    "likes": 30000,
+    "miniatura_url": "DEMO/mini.jpg"
+   }
+  ]
+ }
+}
